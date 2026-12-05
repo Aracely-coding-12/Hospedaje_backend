@@ -1,5 +1,6 @@
 require("dotenv/config");
 const express = require("express"); // Forma clásica de importar Express con Node
+const cors = require("cors");
 const swaggerUi = require("swagger-ui-express");
 const openapi = require("./docs/openapi");
 const prisma = require("./src/lib/prisma");
@@ -7,6 +8,9 @@ const { notFound, errorHandler } = require("./src/middlewares/errorHandler");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+
+// Permite que el frontend, aunque esté en otro dominio, consuma la API.
+app.use(cors());
 
 // Permite recibir JSON en el cuerpo de las peticiones (POST y PUT)
 app.use(express.json());
