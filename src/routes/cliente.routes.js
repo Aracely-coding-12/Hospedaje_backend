@@ -8,10 +8,9 @@ const {
 
 const router = Router();
 
-router.get("/", controller.listar);
-router.get("/:id", controller.obtener);
-router.post("/", validar(clienteSchema), controller.crear);
-router.put("/:id", validar(clienteActualizarSchema), controller.actualizar);
-router.delete("/:id", controller.eliminar);
+router.post("/", auth, validar(clienteSchema), controller.crear);   // protegido
+router.put("/:id", auth, validar(clienteActualizarSchema), controller.actualizar);
+router.patch("/:id", auth, validar(clienteActualizarSchema), controller.actualizarParcial);
+router.delete("/:id", auth, controller.eliminar);
 
 module.exports = router;
