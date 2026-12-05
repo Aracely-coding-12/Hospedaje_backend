@@ -1,0 +1,131 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+
+model Usuario {
+  idUsuario       Int            @id @default(autoincrement())
+  nombreUsuario   String
+  correo          String         @unique
+  contrasena      String
+  rol             String
+  estado          String
+  fechaRegistro   DateTime       @default(now())
+  cliente         Cliente?
+  notificaciones  Notificacion[]
+}
+
+model Cliente {
+  idCliente       Int        @id @default(autoincrement())
+  idUsuario       Int        @unique
+  nombres         String
+  apellidos       String
+  dni             String     @unique
+  telefono        String
+  direccion       String?
+  usuario         Usuario    @relation(fields: [idUsuario], references: [idUsuario])
+  reservas        Reserva[]
+}
+
+model TipoHabitacion {
+  idTipo          Int          @id @default(autoincrement())
+  nombreTipo      String
+  descripcion     String?
+  capacidadMaxima Int
+  habitaciones    Habitacion[]
+}
+
+model Habitacion {
+  idHabitacion Int            @id @default(autoincrement())
+  idTipo       Int
+  numero       String         @unique
+  descripcion  String?
+  precio       Decimal        @db.Decimal(10, 2)
+  capacidad    Int
+  imagen       String?
+  estado       String
+  tipo         TipoHabitacion @relation(fields: [idTipo], references: [idTipo])
+  reservas     Reserva[]
+}
+
+model Reserva {
+  idReserva       Int               @id @default(autoincrement())
+  idCliente       Int
+  idHabitacion    Int
+  idPromocion     Int?
+  fechaReserva    DateTime          @default(now())
+  fechaEntrada    DateTime
+  fechaSalida     DateTime
+  cantidadPersonas Int
+  total           Decimal           @db.Decimal(10, 2)
+  estado          String
+  cliente         Cliente           @relation(fields: [idCliente], references: [idCliente])
+  habitacion      Habitacion        @relation(fields: [idHabitacion], references: [idHabitacion])
+  promocion       Promocion?        @relation(fields: [idPromocion], references: [idPromocion], onDelete: SetNull)
+  pagos           Pago[]
+  servicios       ReservaServicio[]
+}
+
+model Pago {
+  idPago       Int      @id @default(autoincrement())
+  idReserva    Int
+  monto        Decimal  @db.Decimal(10, 2)
+  metodoPago   String
+  fechaPago    DateTime @default(now())
+  estado       String
+  comprobante  String?
+  reserva      Reserva  @relation(fields: [idReserva], references: [idReserva])
+}
+
+model ServicioAdicional {
+  idServicio   Int               @id @default(autoincrement())
+  nombreServicio String
+  categoria    String
+  descripcion  String?
+  precio       Decimal           @db.Decimal(10, 2)
+  estado       String
+  reservas     ReservaServicio[]
+}
+
+model ReservaServicio {
+  idReservaServicio Int              @id @default(autoincrement())
+  idReserva         Int
+  idServicio        Int
+  cantidad          Int
+  subtotal          Decimal          @db.Decimal(10, 2)
+  reserva           Reserva          @relation(fields: [idReserva], references: [idReserva])
+  servicio          ServicioAdicional @relation(fields: [idServicio], references: [idServicio])
+
+  @@unique([idReserva, idServicio])
+}
+
+model Promocion {
+  idPromocion  Int       @id @default(autoincrement())
+  nombre       String
+  descripcion  String?
+  descuento    Decimal   @db.Decimal(5, 2)
+  fechaInicio  DateTime
+  fechaFin     DateTime
+  estado       String
+  reservas     Reserva[]
+}
+
+model Notificacion {
+  idNotificacion Int      @id @default(autoincrement())
+  idUsuario      Int
+  titulo         String
+  mensaje        String
+  fechaEnvio     DateTime @default(now())
+  estado         String
+  usuario        Usuario  @relation(fields: [idUsuario], references: [idUsuario])
+}

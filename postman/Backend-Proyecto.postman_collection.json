@@ -1,0 +1,1997 @@
+{
+  "info": {
+    "_postman_id": "8f4c2a1e-6b7d-4c3a-9e2f-1a2b3c4d5e6f",
+    "name": "Backend Proyecto · Hotel API",
+    "description": "Colección de pruebas para la API de gestión hotelera (Express + Prisma + PostgreSQL).\n\n**Antes de empezar**\n1. Configura `DATABASE_URL` en `.env`.\n2. Ejecuta `npm run seed` para cargar datos de ejemplo.\n3. Inicia el servidor con `npm start`.\n\n**Cómo usarla**\n- Ejecuta la colección completa con **Run collection**, o las carpetas en este orden:\n  `00 Generales` → `01 Usuarios` → `02 Clientes` → `03 Habitaciones` → `04 Reservas` → `05 Pagos` → `06 Casos de error` → `07 Limpieza`.\n- Las peticiones POST guardan automáticamente los IDs en variables (`idUsuario`, `idCliente`, `idHabitacion`, `idReserva`, `idPago`).\n- La carpeta `07 Limpieza` elimina los registros creados, en el orden correcto por las claves foráneas.\n\n**Variable `idTipo`**\nLa petición \"Listar habitaciones\" toma automáticamente el `idTipo` de una habitación existente y lo guarda en la variable. Si la lista está vacía, se usa el valor de respaldo `7`. También puedes cambiarlo manualmente en las variables de la colección.\n\n**Documentación**\nSwagger: `http://localhost:3000/api-docs`.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "00 · Generales",
+      "description": "Endpoints básicos que no dependen de la base de datos.",
+      "item": [
+        {
+          "name": "Diagnóstico API + Base de datos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "health"
+              ]
+            },
+            "description": "Comprueba que el servidor esté encendido y que la base de datos responda."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(function () {",
+                  "pm.test('Status 200 OK', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('API y base de datos conectadas', () => {",
+                  "  const data = pm.response.json();",
+                  "  pm.expect(data.estado).to.eql('ok');",
+                  "  pm.expect(data.baseDeDatos).to.eql('conectada');",
+                  "});",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Saludo",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/saludo",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "saludo"
+              ]
+            },
+            "description": "Devuelve un mensaje de bienvenida de la API."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(function () {",
+                  "pm.test('Status 200 OK', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Devuelve un mensaje', () => {",
+                  "  pm.expect(pm.response.json().mensaje).to.be.a('string');",
+                  "});",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Yo",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/yo",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "yo"
+              ]
+            },
+            "description": "Devuelve el nombre y la carrera configurados en la API."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(function () {",
+                  "pm.test('Status 200 OK', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const data = pm.response.json();",
+                  "",
+                  "pm.test('Devuelve nombre y carrera', () => {",
+                  "  pm.expect(data.Nombre).to.be.a('string');",
+                  "  pm.expect(data.Carrera).to.be.a('string');",
+                  "});",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Calcular edad",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/edad/2003",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "edad",
+                "2003"
+              ]
+            },
+            "description": "Calcula la edad a partir del año indicado en la ruta."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(function () {",
+                  "pm.test('Status 200 OK', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const data = pm.response.json();",
+                  "",
+                  "pm.test('Devuelve la edad calculada', () => {",
+                  "  pm.expect(data.edad).to.be.a('number');",
+                  "  pm.expect(data.año).to.eql(2003);",
+                  "});",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Edad inválida (400)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/edad/1800",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "edad",
+                "1800"
+              ]
+            },
+            "description": "Prueba el control de años fuera de rango."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(function () {",
+                  "pm.test('Status 400 Bad Request', () => {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test('Indica que el año es inválido', () => {",
+                  "  pm.expect(pm.response.json().error).to.eql('Año inválido');",
+                  "});",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ruta inexistente (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/no-existe",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "no-existe"
+              ]
+            },
+            "description": "Comprueba el middleware de rutas no encontradas."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(function () {",
+                  "pm.test('Status 404 Not Found', () => {",
+                  "  pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "pm.test('Indica la ruta no encontrada', () => {",
+                  "  pm.expect(pm.response.json().error).to.include('Ruta no encontrada');",
+                  "});",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "01 · Usuarios",
+      "description": "CRUD de usuarios. La creación guarda `idUsuario` y `correoUsuario` para las siguientes peticiones.",
+      "item": [
+        {
+          "name": "Listar usuarios",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/usuarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "usuarios"
+              ]
+            },
+            "description": "Devuelve todos los usuarios registrados."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(function () {",
+                  "pm.test('Status 200 OK', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Devuelve una lista de usuarios', () => {",
+                  "  pm.expect(pm.response.json()).to.be.an('array');",
+                  "});",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear usuario",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/usuarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "usuarios"
+              ]
+            },
+            "description": "Crea un usuario de prueba. Guarda `idUsuario` y `correoUsuario` en las variables de la colección.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreUsuario\": \"postman\",\n  \"correo\": \"postman{{$timestamp}}@hotel.com\",\n  \"contrasena\": \"Cliente123*\",\n  \"rol\": \"Cliente\",\n  \"estado\": \"Activo\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(function () {",
+                  "pm.test('Status 201 Created', () => {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "const data = pm.response.json();",
+                  "",
+                  "pm.test('Devuelve el usuario creado', () => {",
+                  "  pm.expect(data.idUsuario).to.be.a('number');",
+                  "  pm.expect(data.nombreUsuario).to.eql('postman');",
+                  "  pm.expect(data).to.not.have.property('contrasena');",
+                  "});",
+                  "",
+                  "pm.collectionVariables.set('idUsuario', data.idUsuario);",
+                  "pm.collectionVariables.set('correoUsuario', data.correo);",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Obtener usuario por ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/usuarios/{{idUsuario}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "usuarios",
+                "{{idUsuario}}"
+              ]
+            },
+            "description": "Busca el usuario creado usando la variable `idUsuario`."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(function () {",
+                  "pm.test('Status 200 OK', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const data = pm.response.json();",
+                  "",
+                  "pm.test('Es el usuario creado', () => {",
+                  "  pm.expect(data.idUsuario).to.eql(",
+                  "    Number(pm.collectionVariables.get('idUsuario'))",
+                  "  );",
+                  "});",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Actualizar usuario",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/usuarios/{{idUsuario}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "usuarios",
+                "{{idUsuario}}"
+              ]
+            },
+            "description": "Cambia el rol del usuario creado a Administrador.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rol\": \"Administrador\",\n  \"estado\": \"Activo\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(function () {",
+                  "pm.test('Status 200 OK', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const data = pm.response.json();",
+                  "",
+                  "pm.test('Se actualizó el rol', () => {",
+                  "  pm.expect(data.rol).to.eql('Administrador');",
+                  "});",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 · Clientes",
+      "description": "CRUD de clientes. Usa el `idUsuario` creado antes y guarda `idCliente` y `dniCliente`.",
+      "item": [
+        {
+          "name": "Listar clientes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/clientes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "clientes"
+              ]
+            },
+            "description": "Devuelve todos los clientes con su usuario relacionado."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(function () {",
+                  "pm.test('Status 200 OK', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Devuelve una lista de clientes', () => {",
+                  "  pm.expect(pm.response.json()).to.be.an('array');",
+                  "});",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear cliente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/clientes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "clientes"
+              ]
+            },
+            "description": "Crea un cliente asociado al usuario creado. Guarda `idCliente` y `dniCliente`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idUsuario\": {{idUsuario}},\n  \"nombres\": \"Susan\",\n  \"apellidos\": \"Ñauinripa\",\n  \"dni\": \"7{{$timestamp}}\",\n  \"telefono\": \"987111222\",\n  \"direccion\": \"Av. Los Álamos 123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(function () {",
+                  "pm.test('Status 201 Created', () => {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "const data = pm.response.json();",
+                  "",
+                  "pm.test('Devuelve el cliente con su usuario', () => {",
+                  "  pm.expect(data.idCliente).to.be.a('number');",
+                  "  pm.expect(data.usuario).to.be.an('object');",
+                  "  pm.expect(data.usuario.idUsuario).to.eql(",
+                  "    Number(pm.collectionVariables.get('idUsuario'))",
+                  "  );",
+                  "});",
+                  "",
+                  "pm.collectionVariables.set('idCliente', data.idCliente);",
+                  "pm.collectionVariables.set('dniCliente', data.dni);",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Obtener cliente por ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/clientes/{{idCliente}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "clientes",
+                "{{idCliente}}"
+              ]
+            },
+            "description": "Busca el cliente creado usando la variable `idCliente`."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(function () {",
+                  "pm.test('Status 200 OK', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const data = pm.response.json();",
+                  "",
+                  "pm.test('Es el cliente creado', () => {",
+                  "  pm.expect(data.idCliente).to.eql(",
+                  "    Number(pm.collectionVariables.get('idCliente'))",
+                  "  );",
+                  "});",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Actualizar cliente",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/clientes/{{idCliente}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "clientes",
+                "{{idCliente}}"
+              ]
+            },
+            "description": "Actualiza el teléfono y la dirección del cliente.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"telefono\": \"999111222\",\n  \"direccion\": \"Av. Nueva 456\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(function () {",
+                  "pm.test('Status 200 OK', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const data = pm.response.json();",
+                  "",
+                  "pm.test('Se actualizó el teléfono', () => {",
+                  "  pm.expect(data.telefono).to.eql('999111222');",
+                  "});",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03 · Habitaciones",
+      "description": "CRUD de habitaciones. Usa `idTipo` y guarda `idHabitacion`.",
+      "item": [
+        {
+          "name": "Listar habitaciones",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/habitaciones",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "habitaciones"
+              ]
+            },
+            "description": "Devuelve todas las habitaciones con su tipo. Guarda el `idTipo` de la primera habitación para usarlo al crear una nueva."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(function () {",
+                  "pm.test('Status 200 OK', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const data = pm.response.json();",
+                  "",
+                  "pm.test('Devuelve una lista de habitaciones', () => {",
+                  "  pm.expect(data).to.be.an('array');",
+                  "});",
+                  "",
+                  "if (data.length > 0) {",
+                  "  pm.collectionVariables.set('idTipo', data[0].idTipo);",
+                  "}",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear habitación",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/habitaciones",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "habitaciones"
+              ]
+            },
+            "description": "Crea una habitación de prueba. Usa `idTipo` y guarda `idHabitacion`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idTipo\": {{idTipo}},\n  \"numero\": \"P{{$timestamp}}\",\n  \"descripcion\": \"Habitación de prueba creada desde Postman\",\n  \"precio\": \"95.00\",\n  \"capacidad\": 2,\n  \"imagen\": \"https://images.example.com/habitaciones/postman.jpg\",\n  \"estado\": \"Disponible\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(function () {",
+                  "pm.test('Status 201 Created', () => {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "const data = pm.response.json();",
+                  "",
+                  "pm.test('Devuelve la habitación con su tipo', () => {",
+                  "  pm.expect(data.idHabitacion).to.be.a('number');",
+                  "  pm.expect(data.tipo).to.be.an('object');",
+                  "});",
+                  "",
+                  "pm.collectionVariables.set('idHabitacion', data.idHabitacion);",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Obtener habitación por ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/habitaciones/{{idHabitacion}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "habitaciones",
+                "{{idHabitacion}}"
+              ]
+            },
+            "description": "Busca la habitación creada usando la variable `idHabitacion`."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(function () {",
+                  "pm.test('Status 200 OK', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const data = pm.response.json();",
+                  "",
+                  "pm.test('Es la habitación creada', () => {",
+                  "  pm.expect(data.idHabitacion).to.eql(",
+                  "    Number(pm.collectionVariables.get('idHabitacion'))",
+                  "  );",
+                  "});",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Actualizar habitación",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/habitaciones/{{idHabitacion}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "habitaciones",
+                "{{idHabitacion}}"
+              ]
+            },
+            "description": "Actualiza el precio y el estado de la habitación.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"precio\": \"100.00\",\n  \"estado\": \"Mantenimiento\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(function () {",
+                  "pm.test('Status 200 OK', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const data = pm.response.json();",
+                  "",
+                  "pm.test('Se actualizó el estado', () => {",
+                  "  pm.expect(data.estado).to.eql('Mantenimiento');",
+                  "});",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "04 · Reservas",
+      "description": "CRUD de reservas. Usa `idCliente` e `idHabitacion`, y guarda `idReserva`.",
+      "item": [
+        {
+          "name": "Listar reservas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reservas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reservas"
+              ]
+            },
+            "description": "Devuelve todas las reservas con cliente, habitación y promoción."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(function () {",
+                  "pm.test('Status 200 OK', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Devuelve una lista de reservas', () => {",
+                  "  pm.expect(pm.response.json()).to.be.an('array');",
+                  "});",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear reserva",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/reservas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reservas"
+              ]
+            },
+            "description": "Crea una reserva para el cliente y la habitación creados. Guarda `idReserva`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idCliente\": {{idCliente}},\n  \"idHabitacion\": {{idHabitacion}},\n  \"idPromocion\": null,\n  \"fechaEntrada\": \"2027-01-10T15:00:00.000Z\",\n  \"fechaSalida\": \"2027-01-12T12:00:00.000Z\",\n  \"cantidadPersonas\": 2,\n  \"total\": \"200.00\",\n  \"estado\": \"Pendiente\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(function () {",
+                  "pm.test('Status 201 Created', () => {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "const data = pm.response.json();",
+                  "",
+                  "pm.test('Devuelve la reserva con cliente y habitación', () => {",
+                  "  pm.expect(data.idReserva).to.be.a('number');",
+                  "  pm.expect(data.cliente).to.be.an('object');",
+                  "  pm.expect(data.habitacion).to.be.an('object');",
+                  "});",
+                  "",
+                  "pm.collectionVariables.set('idReserva', data.idReserva);",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Obtener reserva por ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reservas/{{idReserva}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reservas",
+                "{{idReserva}}"
+              ]
+            },
+            "description": "Busca la reserva creada usando la variable `idReserva`."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(function () {",
+                  "pm.test('Status 200 OK', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const data = pm.response.json();",
+                  "",
+                  "pm.test('Es la reserva creada', () => {",
+                  "  pm.expect(data.idReserva).to.eql(",
+                  "    Number(pm.collectionVariables.get('idReserva'))",
+                  "  );",
+                  "});",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Actualizar reserva",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/reservas/{{idReserva}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reservas",
+                "{{idReserva}}"
+              ]
+            },
+            "description": "Confirma la reserva creada.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"Confirmada\",\n  \"total\": \"200.00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(function () {",
+                  "pm.test('Status 200 OK', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const data = pm.response.json();",
+                  "",
+                  "pm.test('La reserva quedó confirmada', () => {",
+                  "  pm.expect(data.estado).to.eql('Confirmada');",
+                  "});",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "05 · Pagos",
+      "description": "CRUD de pagos. Usa `idReserva` y guarda `idPago`.",
+      "item": [
+        {
+          "name": "Listar pagos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/pagos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pagos"
+              ]
+            },
+            "description": "Devuelve todos los pagos con su reserva."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(function () {",
+                  "pm.test('Status 200 OK', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Devuelve una lista de pagos', () => {",
+                  "  pm.expect(pm.response.json()).to.be.an('array');",
+                  "});",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear pago",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/pagos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pagos"
+              ]
+            },
+            "description": "Registra un pago para la reserva creada. Guarda `idPago`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idReserva\": {{idReserva}},\n  \"monto\": \"200.00\",\n  \"metodoPago\": \"Tarjeta de crédito\",\n  \"estado\": \"Completado\",\n  \"comprobante\": \"COMP-{{$timestamp}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(function () {",
+                  "pm.test('Status 201 Created', () => {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "const data = pm.response.json();",
+                  "",
+                  "pm.test('Devuelve el pago con su reserva', () => {",
+                  "  pm.expect(data.idPago).to.be.a('number');",
+                  "  pm.expect(data.reserva).to.be.an('object');",
+                  "});",
+                  "",
+                  "pm.collectionVariables.set('idPago', data.idPago);",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Obtener pago por ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/pagos/{{idPago}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pagos",
+                "{{idPago}}"
+              ]
+            },
+            "description": "Busca el pago creado usando la variable `idPago`."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(function () {",
+                  "pm.test('Status 200 OK', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const data = pm.response.json();",
+                  "",
+                  "pm.test('Es el pago creado', () => {",
+                  "  pm.expect(data.idPago).to.eql(",
+                  "    Number(pm.collectionVariables.get('idPago'))",
+                  "  );",
+                  "});",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Actualizar pago",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/pagos/{{idPago}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pagos",
+                "{{idPago}}"
+              ]
+            },
+            "description": "Actualiza el comprobante del pago.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"Completado\",\n  \"comprobante\": \"COMP-{{$timestamp}}-ACT\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(function () {",
+                  "pm.test('Status 200 OK', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const data = pm.response.json();",
+                  "",
+                  "pm.test('Se actualizó el comprobante', () => {",
+                  "  pm.expect(data.comprobante).to.include('ACT');",
+                  "});",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "06 · Casos de error",
+      "description": "Pruebas de respuestas 400, 404 y 409. Ejecuta esta carpeta después de las creaciones y antes de la limpieza.",
+      "item": [
+        {
+          "name": "Usuario sin nombreUsuario (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/usuarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "usuarios"
+              ]
+            },
+            "description": "El campo nombreUsuario es obligatorio.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"sin-nombre{{$timestamp}}@hotel.com\",\n  \"contrasena\": \"Cliente123*\",\n  \"rol\": \"Cliente\",\n  \"estado\": \"Activo\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(function () {",
+                  "pm.test('Status 400 Bad Request', () => {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test('Indica el campo faltante', () => {",
+                  "  pm.expect(pm.response.json().error).to.include('nombreUsuario');",
+                  "});",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cliente sin nombres (400 Zod)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/clientes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "clientes"
+              ]
+            },
+            "description": "El middleware de Zod devuelve el detalle de los campos inválidos.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idUsuario\": {{idUsuario}},\n  \"apellidos\": \"Prueba\",\n  \"dni\": \"8{{$timestamp}}\",\n  \"telefono\": \"900000000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(function () {",
+                  "pm.test('Status 400 Bad Request', () => {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "const data = pm.response.json();",
+                  "",
+                  "pm.test('Devuelve el formato de Zod', () => {",
+                  "  pm.expect(data.error).to.eql('Datos inválidos');",
+                  "  pm.expect(data.detalles).to.be.an('array');",
+                  "});",
+                  "",
+                  "pm.test('Señala el campo nombres', () => {",
+                  "  const campos = data.detalles.map((detalle) => detalle.campo);",
+                  "  pm.expect(campos).to.include('nombres');",
+                  "});",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Correo duplicado (409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/usuarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "usuarios"
+              ]
+            },
+            "description": "Reutiliza el correo del usuario creado en la carpeta 01 para probar la restricción única.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreUsuario\": \"postman-duplicado\",\n  \"correo\": \"{{correoUsuario}}\",\n  \"contrasena\": \"Cliente123*\",\n  \"rol\": \"Cliente\",\n  \"estado\": \"Activo\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(function () {",
+                  "pm.test('Status 409 Conflict', () => {",
+                  "  pm.response.to.have.status(409);",
+                  "});",
+                  "",
+                  "pm.test('Indica que el valor ya existe', () => {",
+                  "  pm.expect(pm.response.json().error).to.include('Ya existe un registro');",
+                  "});",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DNI duplicado (409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/clientes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "clientes"
+              ]
+            },
+            "description": "Reutiliza el DNI del cliente creado en la carpeta 02 para probar la restricción única.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idUsuario\": {{idUsuario}},\n  \"nombres\": \"Duplicado\",\n  \"apellidos\": \"Prueba\",\n  \"dni\": \"{{dniCliente}}\",\n  \"telefono\": \"900000000\",\n  \"direccion\": \"Calle Duplicada 123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(function () {",
+                  "pm.test('Status 409 Conflict', () => {",
+                  "  pm.response.to.have.status(409);",
+                  "});",
+                  "",
+                  "pm.test('Indica que el valor ya existe', () => {",
+                  "  pm.expect(pm.response.json().error).to.include('Ya existe un registro');",
+                  "});",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "ID no numérico (400)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/usuarios/abc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "usuarios",
+                "abc"
+              ]
+            },
+            "description": "El parámetro id debe ser un entero positivo."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(function () {",
+                  "pm.test('Status 400 Bad Request', () => {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test('Indica que el ID no es válido', () => {",
+                  "  pm.expect(pm.response.json().error).to.include('id');",
+                  "});",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Usuario inexistente (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/usuarios/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "usuarios",
+                "999999"
+              ]
+            },
+            "description": "Busca un usuario que no existe."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(function () {",
+                  "pm.test('Status 404 Not Found', () => {",
+                  "  pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "pm.test('Indica que no existe', () => {",
+                  "  pm.expect(pm.response.json().error).to.include('no encontrado');",
+                  "});",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reserva con fechas inválidas (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/reservas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reservas"
+              ]
+            },
+            "description": "La fecha de salida debe ser posterior a la fecha de entrada.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idCliente\": {{idCliente}},\n  \"idHabitacion\": {{idHabitacion}},\n  \"idPromocion\": null,\n  \"fechaEntrada\": \"2027-02-10T15:00:00.000Z\",\n  \"fechaSalida\": \"2027-02-09T12:00:00.000Z\",\n  \"cantidadPersonas\": 2,\n  \"total\": \"200.00\",\n  \"estado\": \"Pendiente\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(function () {",
+                  "pm.test('Status 400 Bad Request', () => {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test('Explica el problema con las fechas', () => {",
+                  "  pm.expect(pm.response.json().error).to.include('posterior');",
+                  "});",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Habitación con precio 0 (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/habitaciones",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "habitaciones"
+              ]
+            },
+            "description": "El precio debe ser mayor que cero.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idTipo\": {{idTipo}},\n  \"numero\": \"ERR-{{$timestamp}}\",\n  \"descripcion\": \"No debería crearse\",\n  \"precio\": 0,\n  \"capacidad\": 2,\n  \"estado\": \"Disponible\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(function () {",
+                  "pm.test('Status 400 Bad Request', () => {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test('Indica el campo precio', () => {",
+                  "  pm.expect(pm.response.json().error).to.include('precio');",
+                  "});",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "JSON inválido (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/usuarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "usuarios"
+              ]
+            },
+            "description": "Envía un cuerpo que no es JSON válido para probar el middleware de errores.",
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"nombreUsuario\": \"roto\", }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(function () {",
+                  "pm.test('Status 400 Bad Request', () => {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test('Indica que el JSON no es válido', () => {",
+                  "  pm.expect(pm.response.json().error).to.include('JSON');",
+                  "});",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "07 · Limpieza",
+      "description": "Elimina los registros creados, en el orden correcto para respetar las claves foráneas.",
+      "item": [
+        {
+          "name": "Eliminar pago",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/pagos/{{idPago}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pagos",
+                "{{idPago}}"
+              ]
+            },
+            "description": "Elimina el pago creado y limpia la variable `idPago`."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(function () {",
+                  "pm.test('Status 200 OK', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const data = pm.response.json();",
+                  "",
+                  "pm.test('Confirma la eliminación del pago', () => {",
+                  "  pm.expect(data.mensaje).to.include('Pago eliminado');",
+                  "});",
+                  "",
+                  "pm.collectionVariables.set('idPago', '');",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Eliminar reserva",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reservas/{{idReserva}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reservas",
+                "{{idReserva}}"
+              ]
+            },
+            "description": "Elimina la reserva creada y limpia la variable `idReserva`."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(function () {",
+                  "pm.test('Status 200 OK', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const data = pm.response.json();",
+                  "",
+                  "pm.test('Confirma la eliminación de la reserva', () => {",
+                  "  pm.expect(data.mensaje).to.include('Reserva eliminada');",
+                  "});",
+                  "",
+                  "pm.collectionVariables.set('idReserva', '');",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Eliminar cliente",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/clientes/{{idCliente}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "clientes",
+                "{{idCliente}}"
+              ]
+            },
+            "description": "Elimina el cliente creado y limpia las variables `idCliente` y `dniCliente`."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(function () {",
+                  "pm.test('Status 200 OK', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const data = pm.response.json();",
+                  "",
+                  "pm.test('Confirma la eliminación del cliente', () => {",
+                  "  pm.expect(data.mensaje).to.include('Cliente eliminado');",
+                  "});",
+                  "",
+                  "pm.collectionVariables.set('idCliente', '');",
+                  "pm.collectionVariables.set('dniCliente', '');",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Eliminar habitación",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/habitaciones/{{idHabitacion}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "habitaciones",
+                "{{idHabitacion}}"
+              ]
+            },
+            "description": "Elimina la habitación creada y limpia la variable `idHabitacion`."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(function () {",
+                  "pm.test('Status 200 OK', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const data = pm.response.json();",
+                  "",
+                  "pm.test('Confirma la eliminación de la habitación', () => {",
+                  "  pm.expect(data.mensaje).to.include('Habitación eliminada');",
+                  "});",
+                  "",
+                  "pm.collectionVariables.set('idHabitacion', '');",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Eliminar usuario",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/usuarios/{{idUsuario}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "usuarios",
+                "{{idUsuario}}"
+              ]
+            },
+            "description": "Elimina el usuario creado y limpia las variables `idUsuario` y `correoUsuario`."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "(function () {",
+                  "pm.test('Status 200 OK', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const data = pm.response.json();",
+                  "",
+                  "pm.test('Confirma la eliminación del usuario', () => {",
+                  "  pm.expect(data.mensaje).to.include('Usuario eliminado');",
+                  "});",
+                  "",
+                  "pm.collectionVariables.set('idUsuario', '');",
+                  "pm.collectionVariables.set('correoUsuario', '');",
+                  "})();"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string",
+      "description": "URL base de la API. Cámbiala si el servidor usa otro puerto."
+    },
+    {
+      "key": "idUsuario",
+      "value": "",
+      "type": "string",
+      "description": "Se completa automáticamente al crear un usuario en la carpeta 01."
+    },
+    {
+      "key": "idCliente",
+      "value": "",
+      "type": "string",
+      "description": "Se completa automáticamente al crear un cliente en la carpeta 02."
+    },
+    {
+      "key": "idHabitacion",
+      "value": "",
+      "type": "string",
+      "description": "Se completa automáticamente al crear una habitación en la carpeta 03."
+    },
+    {
+      "key": "idReserva",
+      "value": "",
+      "type": "string",
+      "description": "Se completa automáticamente al crear una reserva en la carpeta 04."
+    },
+    {
+      "key": "idPago",
+      "value": "",
+      "type": "string",
+      "description": "Se completa automáticamente al crear un pago en la carpeta 05."
+    },
+    {
+      "key": "idTipo",
+      "value": "7",
+      "type": "string",
+      "description": "ID de un TipoHabitacion existente. Se actualiza automáticamente al ejecutar \"Listar habitaciones\". El valor 7 es solo un respaldo."
+    },
+    {
+      "key": "correoUsuario",
+      "value": "",
+      "type": "string",
+      "description": "Correo del usuario creado. Se usa para probar el error 409."
+    },
+    {
+      "key": "dniCliente",
+      "value": "",
+      "type": "string",
+      "description": "DNI del cliente creado. Se usa para probar el error 409."
+    }
+  ]
+}
